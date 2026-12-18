@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candy Blast 3D</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Fredoka',sans-serif;
+    min-height:100vh;
+    color:white;
+    background:
+    radial-gradient(circle at 20% 20%,#ff85d0,transparent 35%),
+    radial-gradient(circle at 80% 80%,#6247ea,transparent 40%),
+    linear-gradient(135deg,#24105e,#39106b,#142c77);
+    overflow-x:hidden;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 5%;
+    background:#ffffff20;
+    backdrop-filter:blur(15px);
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+    color:#ffe45e;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+button{
+    cursor:pointer;
+    font-family:inherit;
+    border:none;
+}
+
+.small-btn{
+    padding:10px 16px;
+    border-radius:20px;
+    background:#ffffff30;
+    color:white;
+}
+
+.profile-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#ffffff25;
+    padding:6px 12px;
+    border-radius:30px;
+}
+
+.profile-avatar{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg,#ffe45e,#ff70b8);
+    font-size:26px;
+    overflow:hidden;
+    border:2px solid white;
+}
+
+.profile-avatar img,
+.profile-preview img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:25px 15px;
+}
+
+.title{
+    text-align:center;
+    font-size:clamp(32px,5vw,55px);
+    color:#ffe65e;
+    text-shadow:0 5px 0 #a33eae,0 8px 20px #ff45b9;
+}
+
+.subtitle{
+    text-align:center;
+    margin:10px 0 25px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    max-width:650px;
+    margin: auto auto 22px;
+}
+
+.stat{
+    background:#ffffff25;
+    border:1px solid #ffffff35;
+    border-radius:17px;
+    text-align:center;
+    padding:12px 5px;
+}
+
+.stat span{
+    display:block;
+    font-size:13px;
+}
+
+.stat strong{
+    display:block;
+    font-size:24px;
+    color:#ffe45e;
+}
+
+.game-layout{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:25px;
+}
+
+.side-panel{
+    width:190px;
+    background:#ffffff17;
+    border:1px solid #ffffff35;
+    border-radius:20px;
+    padding:20px;
+    text-align:center;
+}
+
+.side-panel h3{
+    color:#ffe45e;
+    margin-bottom:12px;
+}
+
+.side-panel p{
+    font-size:14px;
+    line-height:1.7;
+}
+
+.progress{
+    height:13px;
+    background:#ffffff30;
+    border-radius:20px;
+    overflow:hidden;
+    margin:15px 0;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#ff4ca4,#ffe45e);
+    transition:.4s;
+}
+
+.board{
+    width:min(88vw,480px);
+    aspect-ratio:1;
+    padding:10px;
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    gap:5px;
+    border-radius:25px;
+    background:linear-gradient(145deg,#ffffff45,#ffffff10);
+    border:2px solid #ffffff70;
+    box-shadow:0 15px 40px #0005;
+}
+
+.cell{
+    min-width:0;
+    border-radius:13px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    background:#ffffff20;
+    user-select:none;
+}
+
+.cell:hover{
+    filter:brightness(1.3);
+    transform:scale(1.04);
+}
+
+.candy{
+    width:85%;
+    height:85%;
+    border-radius:30%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:clamp(17px,4vw,34px);
+    box-shadow:
+    inset 3px 4px 7px #ffffff80,
+    inset -4px -5px 9px #0004,
+    0 5px 8px #0005;
+    border:2px solid #ffffff50;
+}
+
+.cell.selected{
+    outline:3px solid white;
+    background:#ffe45e80;
+    transform:scale(1.08);
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:22px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    padding:13px 25px;
+    border-radius:30px;
+    font-size:16px;
+    font-weight:bold;
+    color:#552078;
+    background:linear-gradient(135deg,#fff17b,#ffad38);
+    box-shadow:0 5px 0 #bd7027;
+    margin:5px;
+}
+
+.btn:hover{
+    transform:translateY(-3px);
+}
+
+#message{
+    text-align:center;
+    margin-top:18px;
+    min-height:30px;
+    color:#ffe45e;
+    font-size:20px;
+}
+
+.overlay{
+    position:fixed;
+    inset:0;
+    z-index:10;
+    background:#17083de8;
+    backdrop-filter:blur(12px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+}
+
+.modal{
+    width:min(450px,95%);
+    max-height:90vh;
+    overflow:auto;
+    text-align:center;
+    padding:30px 25px;
+    border-radius:30px;
+    border:2px solid #ffffff60;
+    background:linear-gradient(145deg,#7836bd,#351277);
+    box-shadow:0 20px 80px #0008;
+}
+
+.modal h1{
+    font-size:35px;
+    color:#ffe45e;
+    margin-bottom:15px;
+}
+
+.modal p{
+    line-height:1.8;
+    margin-bottom:15px;
+}
+
+.hidden{
+    display:none!important;
+}
+
+/* PROFILE */
+
+.profile-preview{
+    width:90px;
+    height:90px;
+    margin:15px auto;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg,#ffe45e,#ff70b8);
+    font-size:55px;
+    border:4px solid white;
+    overflow:hidden;
+}
+
+.profile-input{
+    width:100%;
+    padding:14px;
+    border:2px solid #ffffff50;
+    border-radius:15px;
+    background:#ffffff20;
+    color:white;
+    font-size:17px;
+    outline:none;
+    margin:10px 0;
+}
+
+.profile-input::placeholder{
+    color:#ddd;
+}
+
+.avatar-options{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:9px;
+    margin:15px 0;
+}
+
+.avatar-choice{
+    font-size:30px;
+    padding:10px 2px;
+    border:2px solid #ffffff40;
+    border-radius:13px;
+    background:#ffffff20;
+}
+
+.avatar-choice.active{
+    border:3px solid #ffe45e;
+    background:#ffe45e40;
+}
+
+.file-label{
+    display:inline-block;
+    padding:12px 18px;
+    background:#ffffff25;
+    border-radius:20px;
+    cursor:pointer;
+    margin:10px;
+}
+
+footer{
+    text-align:center;
+    padding:30px 10px;
+    opacity:.7;
+}
+
+@media(max-width:750px){
+    .game-layout{
+        flex-direction:column;
+    }
+
+    .side-panel{
+        width:min(88vw,480px);
+    }
+
+    .stats{
+        gap:6px;
+    }
+
+    .stat strong{
+        font-size:19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">🍭 CANDY BLAST</div>
+
+    <div class="header-right">
+
+        <div class="profile-bar">
+            <div class="profile-avatar" id="headerAvatar">😊</div>
+            <strong id="headerUsername">Player</strong>
+        </div>
+
+        <button class="small-btn" onclick="openProfile()">✏️ Profile</button>
+        <button class="small-btn" onclick="toggleSound()">🔊 Sound</button>
+
+    </div>
+
+</header>
+
+<div class="container">
+
+    <h1 class="title">SWEET CANDY BLAST</h1>
+
+    <p class="subtitle">
+        Match candies • Create explosions • Become a champion!
+    </p>
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>🏆 SCORE</span>
+            <strong id="score">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>🎯 TARGET</span>
+            <strong id="target">500</strong>
+        </div>
+
+        <div class="stat">
+            <span>❤️ MOVES</span>
+            <strong id="moves">25</strong>
+        </div>
+
+        <div class="stat">
+            <span>⭐ LEVEL</span>
+            <strong id="level">1</strong>
+        </div>
+
+    </div>
+
+    <div class="game-layout">
+
+        <div class="side-panel">
+            <h3>🌟 Level Mission</h3>
+
+            <p>Match colourful candies and reach your target score!</p>
+
+            <div class="progress">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+
+            <p>Complete the mission to unlock the next level!</p>
+        </div>
+
+        <div class="board" id="board"></div>
+
+        <div class="side-panel">
+            <h3>🍬 How to Play</h3>
+
+            <p>1. Select a candy.</p>
+            <p>2. Select an adjacent candy.</p>
+            <p>3. Match 3 or more.</p>
+            <p>4. Earn points.</p>
+            <p>5. Complete your mission!</p>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="restart()">🔄 Restart</button>
+        <button class="btn" onclick="showLevels()">🌍 Levels</button>
+    </div>
+
+    <div id="message">Let's start matching candies! 🍭</div>
+
+</div>
+
+<footer>
+    © 2026 CANDY BLAST | Developed by TALLAPAKA SASIKARREDDY
+</footer>
+
+
+<!-- PROFILE HOME PAGE -->
+
+<div class="overlay" id="profileSetup">
+
+    <div class="modal">
+
+        <h1>👋 PLAYER PROFILE</h1>
+
+        <p>Create your own gaming identity!</p>
+
+        <div class="profile-preview" id="avatarPreview">😊</div>
+
+        <input
+            class="profile-input"
+            id="usernameInput"
+            maxlength="18"
+            placeholder="Enter your username"
+        >
+
+        <p>Choose your favourite avatar</p>
+
+        <div class="avatar-options">
+
+            <button class="avatar-choice active" data-avatar="😊">😊</button>
+            <button class="avatar-choice" data-avatar="😎">😎</button>
+            <button class="avatar-choice" data-avatar="🥷">🥷</button>
+            <button class="avatar-choice" data-avatar="🦸">🦸</button>
+            <button class="avatar-choice" data-avatar="👑">👑</button>
+
+            <button class="avatar-choice" data-avatar="🐯">🐯</button>
+            <button class="avatar-choice" data-avatar="🐼">🐼</button>
+            <button class="avatar-choice" data-avatar="🐸">🐸</button>
+            <button class="avatar-choice" data-avatar="🦊">🦊</button>
+            <button class="avatar-choice" data-avatar="🐱">🐱</button>
+
+        </div>
+
+        <label class="file-label" for="avatarUpload">
+            📷 Upload Your Own Picture
+        </label>
+
+        <input
+            type="file"
+            id="avatarUpload"
+            accept="image/*"
+            hidden
+        >
+
+        <p id="profileError" style="color:#ffe45e"></p>
+
+        <button class="btn" onclick="saveProfile()">
+            SAVE & CONTINUE ➜
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- GAME HOME -->
+
+<div class="overlay hidden" id="home">
+
+    <div class="modal">
+
+        <h1>🍭 CANDY BLAST</h1>
+
+        <div class="profile-preview" id="homeAvatar">😊</div>
+
+        <h2>WELCOME <span id="welcomeUsername">PLAYER</span>!</h2>
+
+        <p>
+            Welcome to the magical candy kingdom!
+            Match colourful candies and conquer exciting levels.
+        </p>
+
+        <button class="btn" onclick="startGame()">
+            ▶ PLAY NOW
+        </button>
+
+        <button class="btn" onclick="showLevels()">
+            🌍 LEVELS
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- RESULT SCREEN -->
+
+<div class="overlay hidden" id="result">
+
+    <div class="modal">
+
+        <h1 id="resultTitle">🎉 LEVEL COMPLETE!</h1>
+
+        <p id="resultText"></p>
+
+        <button class="btn" id="nextBtn" onclick="nextLevel()">
+            NEXT LEVEL ➜
+        </button>
+
+        <button class="btn" onclick="restart()">REPLAY ↻</button>
+
+        <button class="btn" onclick="goHome()">HOME 🏠</button>
+
+    </div>
+
+</div>
+
+
+<!-- LEVEL SCREEN -->
+
+<div class="overlay hidden" id="levels">
+
+    <div class="modal">
+
+        <h1>🌍 LEVELS</h1>
+
+        <p>Choose your challenge!</p>
+
+        <div id="levelButtons"></div>
+
+        <button class="btn" onclick="closeLevels()">CLOSE</button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// =================================
+// PLAYER PROFILE SYSTEM
+// =================================
+
+let chosenAvatar = "😊";
+let uploadedAvatar = "";
+
+function showAvatar(element,avatar,image){
+
+    if(image){
+        element.innerHTML = `<img src="${image}" alt="Avatar">`;
+    }else{
+        element.textContent = avatar;
+    }
+
+}
+
+function refreshProfile(){
+
+    let username = localStorage.getItem("candyUsername") || "Player";
+
+    let avatar = localStorage.getItem("candyAvatar") || "😊";
+
+    let image = localStorage.getItem("candyAvatarImage") || "";
+
+    document.getElementById("headerUsername").textContent = username;
+
+    document.getElementById("welcomeUsername").textContent = username;
+
+    showAvatar(document.getElementById("headerAvatar"),avatar,image);
+
+    showAvatar(document.getElementById("homeAvatar"),avatar,image);
+
+}
+
+function openProfile(){
+
+    document.getElementById("usernameInput").value =
+    localStorage.getItem("candyUsername") || "";
+
+    chosenAvatar = localStorage.getItem("candyAvatar") || "😊";
+
+    uploadedAvatar = localStorage.getItem("candyAvatarImage") || "";
+
+    updateAvatarChoices();
+
+    document.getElementById("profileError").textContent = "";
+
+    document.getElementById("profileSetup").classList.remove("hidden");
+
+}
+
+function updateAvatarChoices(){
+
+    document.querySelectorAll(".avatar-choice").forEach(button=>{
+
+        button.classList.toggle(
+            "active",
+            button.dataset.avatar === chosenAvatar && !uploadedAvatar
+        );
+
+    });
+
+    showAvatar(
+        document.getElementById("avatarPreview"),
+        chosenAvatar,
+        uploadedAvatar
+    );
+
+}
+
+document.querySelectorAll(".avatar-choice").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        chosenAvatar = button.dataset.avatar;
+
+        uploadedAvatar = "";
+
+        updateAvatarChoices();
+
+    });
+
+});
+
+document.getElementById("avatarUpload").addEventListener("change",event=>{
+
+    const file = event.target.files[0];
+
+    if(!file) return;
+
+    if(!file.type.startsWith("image/")){
+        document.getElementById("profileError").textContent =
+        "Please select an image.";
+        return;
+    }
+
+    if(file.size > 2*1024*1024){
+
+        document.getElementById("profileError").textContent =
+        "Image must be smaller than 2 MB.";
+
+        event.target.value = "";
+
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = ()=>{
+
+        uploadedAvatar = reader.result;
+
+        updateAvatarChoices();
+
+        document.getElementById("profileError").textContent = "";
+
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+function saveProfile(){
+
+    let username = document.getElementById("usernameInput").value.trim();
+
+    if(!username){
+
+        document.getElementById("profileError").textContent =
+        "Please enter a username!";
+
+        return;
+    }
+
+    localStorage.setItem("candyUsername",username);
+
+    localStorage.setItem("candyAvatar",chosenAvatar);
+
+    if(uploadedAvatar){
+
+        localStorage.setItem("candyAvatarImage",uploadedAvatar);
+
+    }else{
+
+        localStorage.removeItem("candyAvatarImage");
+
+    }
+
+    refreshProfile();
+
+    document.getElementById("profileSetup").classList.add("hidden");
+
+    document.getElementById("home").classList.remove("hidden");
+
+}
+
+
+// =================================
+// GAME SETTINGS
+// =================================
+
+const SIZE = 8;
+
+const candies = [
+
+    {emoji:"🍓",color:"#ff315c"},
+    {emoji:"🍋",color:"#ffdc35"},
+    {emoji:"🍇",color:"#a34bff"},
+    {emoji:"🍊",color:"#ff8a24"},
+    {emoji:"🍏",color:"#50e879"},
+    {emoji:"🫐",color:"#419aff"}
+
+];
+
+let board = [];
+
+let score = 0;
+let moves = 25;
+let level = 1;
+let target = 500;
+
+let selected = null;
+let busy = false;
+let sound = true;
+
+let unlocked = Number(localStorage.getItem("candyUnlocked") || 1);
+
+let highScore = Number(localStorage.getItem("candyHigh") || 0);
+
+
+// =================================
+// SOUND
+// =================================
+
+let audioContext;
+
+function playSound(frequency=500,duration=.1){
+
+    if(!sound) return;
+
+    try{
+
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+
+        const oscillator = audioContext.createOscillator();
+
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+
+        gain.connect(audioContext.destination);
+
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(.08,audioContext.currentTime);
+
+        gain.gain.exponentialRampToValueAtTime(
+            .001,
+            audioContext.currentTime+duration
+        );
+
+        oscillator.start();
+
+        oscillator.stop(audioContext.currentTime+duration);
+
+    }catch(e){}
+
+}
+
+function toggleSound(){
+
+    sound = !sound;
+
+    document.querySelectorAll(".small-btn")[1].textContent =
+    sound ? "🔊 Sound" : "🔇 Sound";
+
+}
+
+
+// =================================
+// LEVEL SYSTEM
+// =================================
+
+function setupLevel(){
+
+    target = 500 + (level-1)*350;
+
+    moves = Math.max(15,25-Math.floor((level-1)/2));
+
+    score = 0;
+
+    updateStats();
+
+    createBoard();
+
+}
+
+function updateStats(){
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("target").textContent = target;
+
+    document.getElementById("moves").textContent = moves;
+
+    document.getElementById("level").textContent = level;
+
+    document.getElementById("progress").style.width =
+    Math.min(100,score/target*100)+"%";
+
+}
+
+function randomCandy(){
+
+    return Math.floor(Math.random()*candies.length);
+
+}
+
+
+// =================================
+// CREATE BOARD
+// =================================
+
+function createBoard(){
+
+    board = [];
+
+    for(let r=0;r<SIZE;r++){
+
+        board[r] = [];
+
+        for(let c=0;c<SIZE;c++){
+
+            let candy;
+
+            do{
+
+                candy = randomCandy();
+
+            }while(
+
+                (c>=2 && board[r][c-1]===candy &&
+                board[r][c-2]===candy) ||
+
+                (r>=2 && board[r-1][c]===candy &&
+                board[r-2][c]===candy)
+
+            );
+
+            board[r][c] = candy;
+
+        }
+
+    }
+
+    renderBoard();
+
+}
+
+
+// =================================
+// DRAW BOARD
+// =================================
+
+function renderBoard(){
+
+    const container = document.getElementById("board");
+
+    container.innerHTML = "";
+
+    for(let r=0;r<SIZE;r++){
+
+        for(let c=0;c<SIZE;c++){
+
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+
+            if(selected && selected.r===r && selected.c===c){
+
+                cell.classList.add("selected");
+
+            }
+
+            const candy = document.createElement("div");
+
+            candy.className = "candy";
+
+            if(board[r][c]!==null){
+
+                candy.textContent = candies[board[r][c]].emoji;
+
+                candy.style.background =
+                `linear-gradient(145deg,${candies[board[r][c]].color},#ffffff35)`;
+
+            }
+
+            cell.appendChild(candy);
+
+            cell.onclick = ()=>selectCandy(r,c);
+
+            container.appendChild(cell);
+
+        }
+
+    }
+
+}
+
+
+// =================================
+// SELECT CANDY
+// =================================
+
+function selectCandy(r,c){
+
+    if(busy || moves<=0) return;
+
+    playSound(350);
+
+    if(!selected){
+
+        selected = {r,c};
+
+        renderBoard();
+
+        return;
+
+    }
+
+    const old = selected;
+
+    if(old.r===r && old.c===c){
+
+        selected = null;
+
+        renderBoard();
+
+        return;
+
+    }
+
+    const distance =
+    Math.abs(old.r-r)+Math.abs(old.c-c);
+
+    if(distance!==1){
+
+        selected = {r,c};
+
+        renderBoard();
+
+        return;
+
+    }
+
+    selected = null;
+
+    swapCandies(old.r,old.c,r,c);
+
+}
+
+
+// =================================
+// SWAP CANDIES
+// =================================
+
+async function swapCandies(r1,c1,r2,c2){
+
+    busy = true;
+
+    [board[r1][c1],board[r2][c2]] =
+    [board[r2][c2],board[r1][c1]];
+
+    renderBoard();
+
+    await wait(180);
+
+    let matches = findMatches();
+
+    if(matches.length===0){
+
+        [board[r1][c1],board[r2][c2]] =
+        [board[r2][c2],board[r1][c1]];
+
+        renderBoard();
+
+        document.getElementById("message").textContent =
+        "Try to match 3 candies! 🍬";
+
+        busy = false;
+
+        return;
+
+    }
+
+    moves--;
+
+    updateStats();
+
+    await processMatches();
+
+}
+
+
+// =================================
+// FIND MATCHES
+// =================================
+
+function findMatches(){
+
+    let matched = new Set();
+
+    // Horizontal matches
+
+    for(let r=0;r<SIZE;r++){
+
+        let count=1;
+
+        for(let c=1;c<=SIZE;c++){
+
+            if(c<SIZE && board[r][c]!==null &&
+            board[r][c]===board[r][c-1]){
+
+                count++;
+
+            }else{
+
+                if(count>=3){
+
+                    for(let k=c-count;k<c;k++){
+
+                        matched.add(`${r},${k}`);
+
+                    }
+
+                }
+
+                count=1;
+
+            }
+
+        }
+
+    }
+
+    // Vertical matches
+
+    for(let c=0;c<SIZE;c++){
+
+        let count=1;
+
+        for(let r=1;r<=SIZE;r++){
+
+            if(r<SIZE && board[r][c]!==null &&
+            board[r][c]===board[r-1][c]){
+
+                count++;
+
+            }else{
+
+                if(count>=3){
+
+                    for(let k=r-count;k<r;k++){
+
+                        matched.add(`${k},${c}`);
+
+                    }
+
+                }
+
+                count=1;
+
+            }
+
+        }
+
+    }
+
+    return [...matched].map(x=>x.split(",").map(Number));
+
+}
+
+
+// =================================
+// EXPLOSION AND GRAVITY
+// =================================
+
+async function processMatches(){
+
+    while(true){
+
+        const matches = findMatches();
+
+        if(matches.length===0) break;
+
+        playSound(650,.2);
+
+        score += matches.length*30;
+
+        document.getElementById("message").textContent =
+        matches.length>=5 ? "🌈 AMAZING COMBO!" :
+        matches.length>=4 ? "💥 SUPER MATCH!" :
+        "✨ SWEET MATCH!";
+
+        // Remove candies
+
+        for(const [r,c] of matches){
+
+            board[r][c] = null;
+
+        }
+
+        updateStats();
+
+        renderBoard();
+
+        await wait(300);
+
+        // Gravity
+
+        for(let c=0;c<SIZE;c++){
+
+            let column=[];
+
+            for(let r=SIZE-1;r>=0;r--){
+
+                if(board[r][c]!==null){
+
+                    column.push(board[r][c]);
+
+                }
+
+            }
+
+            while(column.length<SIZE){
+
+                column.push(randomCandy());
+
+            }
+
+            for(let r=SIZE-1;r>=0;r--){
+
+                board[r][c]=column[SIZE-1-r];
+
+            }
+
+        }
+
+        renderBoard();
+
+        await wait(250);
+
+    }
+
+    updateStats();
+
+    busy=false;
+
+    if(score>=target){
+
+        winLevel();
+
+    }else if(moves<=0){
+
+        loseLevel();
+
+    }else{
+
+        document.getElementById("message").textContent =
+        "Keep matching! 🍭";
+
+    }
+
+}
+
+
+// =================================
+// WIN LEVEL
+// =================================
+
+function winLevel(){
+
+    busy=true;
+
+    unlocked=Math.max(unlocked,level+1);
+
+    localStorage.setItem("candyUnlocked",unlocked);
+
+    if(score>highScore){
+
+        highScore=score;
+
+        localStorage.setItem("candyHigh",highScore);
+
+    }
+
+    document.getElementById("resultTitle").textContent =
+    "🏆 LEVEL COMPLETE!";
+
+    document.getElementById("resultText").textContent =
+    `Amazing! You scored ${score} points!`;
+
+    document.getElementById("nextBtn").style.display="inline-block";
+
+    setTimeout(()=>{
+
+        document.getElementById("result").classList.remove("hidden");
+
+    },300);
+
+    playSound(850,.5);
+
+}
+
+
+// =================================
+// LOSE LEVEL
+// =================================
+
+function loseLevel(){
+
+    busy=true;
+
+    document.getElementById("resultTitle").textContent =
+    "😢 GAME OVER!";
+
+    document.getElementById("resultText").textContent =
+    `Your score: ${score}. Try again!`;
+
+    document.getElementById("nextBtn").style.display="none";
+
+    document.getElementById("result").classList.remove("hidden");
+
+}
+
+
+// =================================
+// NEXT LEVEL
+// =================================
+
+function nextLevel(){
+
+    level++;
+
+    document.getElementById("result").classList.add("hidden");
+
+    setupLevel();
+
+    busy=false;
+
+    document.getElementById("message").textContent =
+    "Welcome to Level "+level+"! 🌟";
+
+}
+
+
+// =================================
+// RESTART
+// =================================
+
+function restart(){
+
+    document.getElementById("result").classList.add("hidden");
+
+    document.getElementById("home").classList.add("hidden");
+
+    document.getElementById("levels").classList.add("hidden");
+
+    setupLevel();
+
+    selected=null;
+
+    busy=false;
+
+    document.getElementById("message").textContent =
+    "New game started! 🍬";
+
+}
+
+
+// =================================
+// HOME
+// =================================
+
+function goHome(){
+
+    document.getElementById("result").classList.add("hidden");
+
+    document.getElementById("home").classList.remove("hidden");
+
+}
+
+function startGame(){
+
+    document.getElementById("home").classList.add("hidden");
+
+    restart();
+
+}
+
+
+// =================================
+// LEVEL SELECTION
+// =================================
+
+function showLevels(){
+
+    const area=document.getElementById("levelButtons");
+
+    area.innerHTML="";
+
+    for(let i=1;i<=20;i++){
+
+        const button=document.createElement("button");
+
+        button.className="btn";
+
+        button.textContent =
+        i<=unlocked ? "⭐ "+i : "🔒 "+i;
+
+        button.disabled=i>unlocked;
+
+        button.style.opacity=i>unlocked?".4":"1";
+
+        button.onclick=()=>{
+
+            level=i;
+
+            document.getElementById("levels").classList.add("hidden");
+
+            document.getElementById("home").classList.add("hidden");
+
+            document.getElementById("result").classList.add("hidden");
+
+            setupLevel();
+
+            busy=false;
+
+        };
+
+        area.appendChild(button);
+
+    }
+
+    document.getElementById("levels").classList.remove("hidden");
+
+}
+
+function closeLevels(){
+
+    document.getElementById("levels").classList.add("hidden");
+
+}
+
+
+// =================================
+// UTILITIES
+// =================================
+
+function wait(ms){
+
+    return new Promise(resolve=>setTimeout(resolve,ms));
+
+}
+
+
+// =================================
+// INITIALIZE GAME
+// =================================
+
+setupLevel();
+
+refreshProfile();
+
+if(localStorage.getItem("candyUsername")){
+
+    document.getElementById("profileSetup").classList.add("hidden");
+
+    document.getElementById("home").classList.remove("hidden");
+
+}else{
+
+    document.getElementById("home").classList.add("hidden");
+
+    document.getElementById("profileSetup").classList.remove("hidden");
+
+}
+
+</script>
+
+</body>
+</html>
